@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Education With Zohaib — Math Matrix</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0f766e;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 20px 16px; text-align: center; }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    header p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 14px 40px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .card h2, .card h3 { margin-top: 0; color: var(--primary-dark); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 9px 15px; font-size: 0.92rem; cursor: pointer; }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #475569; }
+    button.accent { background: var(--accent); }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .status { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; display: none; }
+    .status.ok { display: block; background: var(--success-bg); color: var(--success-text); border: 1px solid #a7f3d0; }
+    .status.err { display: block; background: var(--error-bg); color: var(--error-text); border: 1px solid #fecaca; }
+    .material-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc; }
+    .mcq-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; background: #fafcff; }
+    .mcq-options label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; margin-top: 4px; }
+    .mcq-options input[type="radio"] { width: auto; margin: 0; }
+    .picker-list { max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 10px; background: #f8fafc; }
+    .picker-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 0.92rem; }
+    .picker-item input[type="checkbox"] { width: auto; margin-top: 4px; }
+    #teacherPanel { display: none; border-top: 2px dashed #cbd5e1; margin-top: 14px; padding-top: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Education With Zohaib</h1>
+    <p>Classes 9th to 12th & Undergraduate Classes — Study Material & Online Math Test Portal</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Select Class & Category</h2>
+      <div class="row" id="classButtons" style="margin-bottom: 12px;">
+        <button type="button" data-class="9th Class">9th Class</button>
+        <button type="button" data-class="10th Class" class="secondary">10th Class</button>
+        <button type="button" data-class="11th Class" class="secondary">11th Class</button>
+        <button type="button" data-class="12th Class" class="secondary">12th Class</button>
+        <button type="button" data-class="Undergraduate Classes" class="secondary">Undergraduate Classes</button>
+      </div>
+      <div class="row" id="categoryButtons"></div>
+      <div id="materialsList" style="margin-top: 14px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <h2 style="margin: 0;">Teacher Portal</h2>
+        <button type="button" id="toggleTeacherBtn">Open Teacher Upload</button>
+      </div>
+      <div id="teacherPanel">
+        <div class="grid-2">
+          <div class="field">
+            <label for="teacherPin">Teacher PIN</label>
+            <input type="password" id="teacherPin" placeholder="Enter PIN" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="uploadClass">Class</label>
+            <select id="uploadClass">
+              <option value="9th Class">9th Class</option>
+              <option value="10th Class">10th Class</option>
+              <option value="11th Class">11th Class</option>
+              <option value="12th Class">12th Class</option>
+              <option value="Undergraduate Classes">Undergraduate Classes</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>Upload Study Material</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="uploadCategory">Category</label>
+            <select id="uploadCategory"></select>
+          </div>
+          <div class="field">
+            <label for="materialTitle">Title</label>
+            <input type="text" id="materialTitle" placeholder="e.g. Chapter 1 Notes" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="materialFile">Choose File (PDF / Image)</label>
+          <input type="file" id="materialFile" />
+        </div>
+        <button type="button" id="uploadMaterialBtn">Upload Material</button>
+        <div id="uploadStatus" class="status"></div>
+
+        <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);" />
+
+        <h3>Add Bulk MCQs (Plain Text)</h3>
+        <div class="field">
+          <label for="bulkMcqText">Paste Plain Text MCQs (1. Question ... A) ... B) ... C) ... D) ...)</label>
+          <textarea id="bulkMcqText" rows="7" placeholder="1. Question text?&#10;A) Option 1&#10;B) Option 2&#10;C) Option 3&#10;D) Option 4"></textarea>
+        </div>
+        <button type="button" id="saveBulkMcqsBtn">Save Bulk MCQs</button>
+        <div id="bulkMcqStatus" class="status"></div>
+
+        <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border);" />
+
+        <h3>Select MCQs for Student Test</h3>
+        <div class="row">
+          <button type="button" id="loadSavedMcqsBtn" class="accent">Load Saved MCQs</button>
+          <button type="button" id="selectAllBtn" class="secondary">Select All</button>
+          <button type="button" id="unselectAllBtn" class="secondary">Unselect All</button>
+          <button type="button" id="saveActiveMcqsBtn">Save Active Test MCQs</button>
+        </div>
+        <div id="pickerStatus" class="status"></div>
+        <div id="mcqPickerList" class="picker-list">
+          <p style="margin: 0; color: var(--muted);">Enter Teacher PIN and click "Load Saved MCQs" to manage questions.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0;">Online Math Test (<span id="testClassLabel">9th Class</span>)</h2>
+        <button type="button" id="reloadStudentTestBtn" class="secondary">Refresh Test</button>
+      </div>
+      <div class="field" style="margin-top: 12px; max-width: 360px;">
+        <label for="studentName">Student Name</label>
+        <input type="text" id="studentName" placeholder="Enter student full name" />
+      </div>
+      <div id="studentMcqsContainer"><p style="color: var(--muted);">Loading MCQs...</p></div>
+      <div style="margin-top: 16px;"><button type="button" id="submitTestBtn" class="accent">Submit Test</button></div>
+      <div id="testSubmitStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJ2_wcF6OIBO6nvFO0heyytHDHYhXTV49ivrFfrURbq8m2OrSgI_6N8p8c04c4rgQaaA/exec";
+    const SCHOOL_CATEGORIES = ["Text Book", "Key Book", "Notes", "Test Series"];
+    const UNDERGRAD_CATEGORIES = ["Books", "Notes", "Test Series"];
+
+    let currentClass = "9th Class";
+    let currentCategory = "Text Book";
+    let loadedStudentQuestions = [];
+
+    function getCategoriesForClass(cls) {
+      return cls === "Undergraduate Classes" ? UNDERGRAD_CATEGORIES : SCHOOL_CATEGORIES;
+    }
+
+    function renderCategoryButtons() {
+      const cats = getCategoriesForClass(currentClass);
+      if (!cats.includes(currentCategory)) currentCategory = cats[0];
+      const catRow = document.getElementById("categoryButtons");
+      catRow.innerHTML = cats.map(cat => `<button type="button" data-cat="${cat}" class="${cat === currentCategory ? "accent" : "secondary"}">${cat}</button>`).join("");
+      catRow.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentCategory = btn.dataset.cat;
+          catRow.querySelectorAll("button").forEach(b => b.className = "secondary");
+          btn.className = "accent";
+          loadMaterials();
+        });
+      });
+    }
+
+    function syncUploadCategories() {
+      const cls = document.getElementById("uploadClass").value;
+      const cats = getCategoriesForClass(cls);
+      const selectEl = document.getElementById("uploadCategory");
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (cats.includes(prevVal)) selectEl.value = prevVal;
+    }
+
+    function showStatus(el, msg, isOk) {
+      el.className = "status " + (isOk ? "ok" : "err");
+      el.textContent = msg;
+    }
+
+    async function postToScript(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function parsePlainTextMcqs(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const mcqs = [];
+      let current = null;
+
+      function pushCurrent() {
+        if (!current) return;
+        const qClean = current.question.replace(/^\d+[\.)]\s*/, "").trim();
+        const opts = [current.A, current.B, current.C, current.D].filter(Boolean);
+        if (qClean && opts.length > 0) mcqs.push({ question: qClean, options: opts, correctAnswer: "" });
+      }
+
+      for (const line of lines) {
+        const qMatch = line.match(/^(\d+)[\.)]\s+(.*)$/);
+        const optMatch = line.match(/^([A-Da-d])[\.)]\s+(.*)$/);
+        if (qMatch) {
+          pushCurrent();
+          current = { question: qMatch[2].trim(), A: "", B: "", C: "", D: "" };
+        } else if (optMatch && current) {
+          current[optMatch[1].toUpperCase()] = optMatch[2].trim();
+        } else if (current) {
+          if (!current.A && !current.B && !current.C && !current.D) current.question += " " + line;
+          else if (current.D) current.D += " " + line;
+          else if (current.C) current.C += " " + line;
+          else if (current.B) current.B += " " + line;
+          else if (current.A) current.A += " " + line;
+        }
+      }
+      pushCurrent();
+      return mcqs;
+    }
+
+    document.querySelectorAll("#classButtons button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentClass = btn.dataset.class;
+        document.querySelectorAll("#classButtons button").forEach(b => b.className = "secondary");
+        btn.className = "";
+        document.getElementById("uploadClass").value = currentClass;
+        document.getElementById("testClassLabel").textContent = currentClass;
+        syncUploadCategories();
+        renderCategoryButtons();
+        loadMaterials();
+        loadStudentTestMcqs();
+      });
+    });
+
+    document.getElementById("uploadClass").addEventListener("change", syncUploadCategories);
+
+    document.getElementById("toggleTeacherBtn").addEventListener("click", () => {
+      const panel = document.getElementById("teacherPanel");
+      const btn = document.getElementById("toggleTeacherBtn");
+      const isOpen = panel.style.display === "block";
+      panel.style.display = isOpen ? "none" : "block";
+      btn.textContent = isOpen ? "Open Teacher Upload" : "Close Teacher Upload";
+    });
+
+    async function loadMaterials() {
+      const listEl = document.getElementById("materialsList");
+      listEl.innerHTML = "<p style='color: var(--muted);'>Loading materials...</p>";
+      try {
+        const url = `${SCRIPT_URL}?action=materials&class=${encodeURIComponent(currentClass)}&category=${encodeURIComponent(currentCategory)}`;
+        const data = await (await fetch(url)).json();
+        if (!data.ok || !data.items || data.items.length === 0) {
+          listEl.innerHTML = `<p style="color: var(--muted);">No ${currentCategory} uploaded for ${currentClass} yet.</p>`;
+          return;
+        }
+        listEl.innerHTML = data.items.map(item => `
+          <div class="material-item">
+            <div><strong>${item.title || item.fileName}</strong><br /><small style="color: var(--muted);">${item.studentClass} • ${item.category}</small></div>
+            <a href="${item.url}" target="_blank" rel="noopener">Open</a>
+          </div>
+        `).join("");
+      } catch (err) {
+        listEl.innerHTML = `<p style="color: var(--error-text);">Error loading materials: ${err.message}</p>`;
+      }
+    }
+
+    document.getElementById("uploadMaterialBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("uploadStatus");
+      const pin = document.getElementById("teacherPin").value.trim();
+      const cls = document.getElementById("uploadClass").value;
+      const cat = document.getElementById("uploadCategory").value;
+      const title = document.getElementById("materialTitle").value.trim();
+      const file = document.getElementById("materialFile").files[0];
+      if (!pin) return showStatus(statusEl, "Please enter Teacher PIN.", false);
+      if (!file) return showStatus(statusEl, "Please choose a file first.", false);
+
+      showStatus(statusEl, "Uploading file...", true);
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = await postToScript({
+            action: "uploadMaterial", pin, studentClass: cls, category: cat,
+            title: title || file.name, fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            base64Data: String(reader.result).split(",")[1]
+          });
+          if (!data.ok) return showStatus(statusEl, data.error || "Upload failed.", false);
+          showStatus(statusEl, "Material uploaded successfully!", true);
+          document.getElementById("materialTitle").value = "";
+          document.getElementById("materialFile").value = "";
+          loadMaterials();
+        } catch (err) {
+          showStatus(statusEl, "Upload error: " + err.message, false);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("saveBulkMcqsBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("bulkMcqStatus");
+      const pin = document.getElementById("teacherPin").value.trim();
+      const cls = document.getElementById("uploadClass").value;
+      const rawText = document.getElementById("bulkMcqText").value.trim();
+      if (!pin) return showStatus(statusEl, "Please enter Teacher PIN.", false);
+      if (!rawText) return showStatus(statusEl, "Please paste MCQs first.", false);
+
+      const mcqs = parsePlainTextMcqs(rawText);
+      if (mcqs.length === 0) return showStatus(statusEl, "Could not detect MCQs.", false);
+
+      showStatus(statusEl, `Saving ${mcqs.length} MCQs...`, true);
+      try {
+        const data = await postToScript({ action: "saveBulkMcqs", pin, studentClass: cls, mcqs });
+        if (!data.ok) return showStatus(statusEl, data.error || "Failed to save MCQs.", false);
+        showStatus(statusEl, `${data.count} MCQs saved for ${cls}!`, true);
+        document.getElementById("bulkMcqText").value = "";
+        loadSavedMcqsForPicker();
+        loadStudentTestMcqs();
+      } catch (err) {
+        showStatus(statusEl, "Error saving MCQs: " + err.message, false);
+      }
+    });
+
+    async function loadSavedMcqsForPicker() {
+      const statusEl = document.getElementById("pickerStatus");
+      const listEl = document.getElementById("mcqPickerList");
+      const pin = document.getElementById("teacherPin").value.trim();
+      const cls = document.getElementById("uploadClass").value || currentClass;
+      if (!pin) {
+        listEl.innerHTML = `<p style="margin: 0; color: var(--muted);">Teacher PIN required to load saved MCQs.</p>`;
+        return showStatus(statusEl, "Please enter Teacher PIN to view saved MCQs.", false);
+      }
+      showStatus(statusEl, `Loading saved MCQs for ${cls}...`, true);
+      try {
+        const url = `${SCRIPT_URL}?action=allMcqs&class=${encodeURIComponent(cls)}&pin=${encodeURIComponent(pin)}`;
+        const data = await (await fetch(url)).json();
+        if (!data.ok) {
+          listEl.innerHTML = `<p style="margin: 0; color: var(--muted);">Access denied or could not load MCQs.</p>`;
+          return showStatus(statusEl, data.error || "Could not load MCQs.", false);
+        }
+        const questions = data.questions || [];
+        if (questions.length === 0) {
+          listEl.innerHTML = `<p style="margin: 0; color: var(--muted);">No saved MCQs found for ${cls}.</p>`;
+          return showStatus(statusEl, `0 saved MCQs found for ${cls}.`, true);
+        }
+        listEl.innerHTML = questions.map((q, idx) => `
+          <div class="picker-item">
+            <input type="checkbox" class="mcq-pick-checkbox" data-row="${q.rowIndex}" ${q.active ? "checked" : ""} />
+            <div>
+              <strong>${idx + 1}.</strong> ${q.question}<br />
+              ${q.options.map((opt, oIdx) => `<small style="color: var(--muted); display:block;">${String.fromCharCode(65 + oIdx)}) ${opt}</small>`).join("")}
+            </div>
+          </div>
+        `).join("");
+        showStatus(statusEl, `Loaded ${questions.length} MCQs for ${cls}.`, true);
+      } catch (err) {
+        showStatus(statusEl, "Error loading MCQs: " + err.message, false);
+      }
+    }
+
+    document.getElementById("loadSavedMcqsBtn").addEventListener("click", loadSavedMcqsForPicker);
+    document.getElementById("selectAllBtn").addEventListener("click", () => document.querySelectorAll(".mcq-pick-checkbox").forEach(cb => cb.checked = true));
+    document.getElementById("unselectAllBtn").addEventListener("click", () => document.querySelectorAll(".mcq-pick-checkbox").forEach(cb => cb.checked = false));
+
+    document.getElementById("saveActiveMcqsBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("pickerStatus");
+      const pin = document.getElementById("teacherPin").value.trim();
+      const cls = document.getElementById("uploadClass").value || currentClass;
+      if (!pin) return showStatus(statusEl, "Please enter Teacher PIN.", false);
+      const checkboxes = Array.from(document.querySelectorAll(".mcq-pick-checkbox"));
+      if (checkboxes.length === 0) return showStatus(statusEl, 'Please click "Load Saved MCQs" first.', false);
+      const activeRowIndexes = checkboxes.filter(cb => cb.checked).map(cb => Number(cb.dataset.row));
+      showStatus(statusEl, "Updating active MCQs...", true);
+      try {
+        const data = await postToScript({ action: "setActiveMcqs", pin, studentClass: cls, activeRowIndexes });
+        if (!data.ok) return showStatus(statusEl, data.error || "Failed to update active MCQs.", false);
+        showStatus(statusEl, `Updated! ${data.activeCount} active MCQs are now live for ${cls} students.`, true);
+        loadStudentTestMcqs();
+      } catch (err) {
+        showStatus(statusEl, "Error updating active MCQs: " + err.message, false);
+      }
+    });
+
+    async function loadStudentTestMcqs() {
+      const container = document.getElementById("studentMcqsContainer");
+      container.innerHTML = "<p style='color: var(--muted);'>Loading active MCQs...</p>";
+      loadedStudentQuestions = [];
+      try {
+        const url = `${SCRIPT_URL}?action=mcqs&class=${encodeURIComponent(currentClass)}`;
+        const data = await (await fetch(url)).json();
+        if (!data.ok || !data.questions || data.questions.length === 0) {
+          container.innerHTML = `<p style="color: var(--muted);">No active MCQs available for ${currentClass} right now.</p>`;
+          return;
+        }
+        loadedStudentQuestions = data.questions;
+        container.innerHTML = data.questions.map((q, qIdx) => `
+          <div class="mcq-box">
+            <div><strong>${qIdx + 1}.</strong> ${q.question}</div>
+            <div class="mcq-options">
+              ${q.options.map((opt, oIdx) => `
+                <label>
+                  <input type="radio" name="mcq_${qIdx}" value="${opt.replace(/"/g, "&quot;")}" />
+                  <span>${String.fromCharCode(65 + oIdx)}) ${opt}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<p style="color: var(--error-text);">Error loading test: ${err.message}</p>`;
+      }
+    }
+
+    document.getElementById("reloadStudentTestBtn").addEventListener("click", loadStudentTestMcqs);
+
+    document.getElementById("submitTestBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("testSubmitStatus");
+      const name = document.getElementById("studentName").value.trim();
+      if (!name) return showStatus(statusEl, "Please enter student name.", false);
+      if (loadedStudentQuestions.length === 0) return showStatus(statusEl, "No MCQs available to submit.", false);
+      const answers = loadedStudentQuestions.map((q, idx) => {
+        const checked = document.querySelector(`input[name="mcq_${idx}"]:checked`);
+        return { rowIndex: q.rowIndex, question: q.question, selected: checked ? checked.value : "" };
+      });
+      showStatus(statusEl, "Submitting test...", true);
+      try {
+        const data = await postToScript({ action: "submitTest", name, studentClass: currentClass, answers });
+        if (!data.ok) return showStatus(statusEl, data.error || "Submission failed.", false);
+        showStatus(statusEl, "Test submitted successfully!", true);
+        document.getElementById("studentName").value = "";
+        document.querySelectorAll('#studentMcqsContainer input[type="radio"]').forEach(r => r.checked = false);
+      } catch (err) {
+        showStatus(statusEl, "Submit error: " + err.message, false);
+      }
+    });
+
+    syncUploadCategories();
+    renderCategoryButtons();
+    loadMaterials();
+    loadStudentTestMcqs();
+  </script>
+</body>
+</html>
